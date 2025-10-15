@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Builder</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="shared.js"></script>
+    <script src="app.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    <div class="container" x-data="cardBuilder()">
+        <div class="nav-header">
+            <h1>Card Builder</h1>
+            <nav>
+                <button class="nav-link" @click="exportData()" title="Export all data as JSON">📥 Export</button>
+                <button class="nav-link" @click="$refs.importFile.click()" title="Import data from JSON">📤 Import</button>
+                <input type="file" x-ref="importFile" @change="importData($event)" accept=".json" style="display: none;">
+                <a href="play.html" class="nav-link">Play Cards →</a>
+            </nav>
+        </div>
+
+        <div class="grid">
+            <!-- Card Editor -->
+            <div class="card-editor">
+                <h2>Create Card</h2>
+
+                <div class="form-group">
+                    <label>Card Name</label>
+                    <input type="text" x-model="currentCard.name" placeholder="Enter card name">
+                </div>
+
+                <div class="form-group">
+                    <label>Effort</label>
+                    <input type="text" x-model="currentCard.effort" placeholder="e.g., Low, Medium, High, 3 days">
+                </div>
+
+                <div class="form-group">
+                    <label>Card Type</label>
+                    <input type="text" x-model="currentCard.type" placeholder="e.g., Creature - Wizard">
+                </div>
+
+                <div class="form-group">
+                    <label>Card Text</label>
+                    <textarea x-model="currentCard.text" placeholder="Card abilities and flavor text"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Power/Toughness (for creatures)</label>
+                    <input type="text" x-model="currentCard.stats" placeholder="e.g., 3/2">
+                </div>
+
+                <div class="form-group">
+                    <label>Image URL (optional)</label>
+                    <input type="text" x-model="currentCard.image" placeholder="https://...">
+                </div>
+
+                <div class="form-group">
+                    <label>Pros (comma-separated)</label>
+                    <textarea x-model="currentCard.pros" placeholder="e.g., High damage, Low cost, Fast cast"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Cons (comma-separated)</label>
+                    <textarea x-model="currentCard.cons" placeholder="e.g., Low defense, Slow movement, High risk"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Web Link (optional)</label>
+                    <input type="text" x-model="currentCard.webLink" placeholder="https://wiki.example.com/card-name">
+                </div>
+
+                <div class="form-group">
+                    <label>Card Color</label>
+                    <div class="color-picker">
+                        <template x-for="color in colors" :key="color.name">
+                            <div
+                                class="color-option"
+                                :class="{'selected': currentCard.color === color.value}"
+                                :style="`background: ${color.value}`"
+                                @click="currentCard.color = color.value"
+                                :title="color.name">
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn-primary" @click="saveCard()">
+                        <span x-text="editingId ? 'Update Card' : 'Save Card'"></span>
+                    </button>
+                    <button class="btn-secondary" @click="resetForm()">Clear</button>
+                </div>
+
+                <!-- Card Preview -->
+                <div style="margin-top: 30px;">
+                    <h2>Preview</h2>
+                    <div class="card-preview" :style="`background: ${currentCard.color || '#888'}`">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <span class="card-name" x-text="currentCard.name || 'Card Name'"></span>
+                                <div class="card-link" x-show="currentCard.webLink">
+                                    <a :href="currentCard.webLink" target="_blank" @click.stop x-text="currentCard.webLink"></a>
+                                </div>
+                            </div>
+                            <div class="card-effort" x-show="currentCard.effort">
+                                <span class="effort-label">Effort:</span>
+                                <span class="effort-value" x-text="currentCard.effort"></span>
+                            </div>
+                        </div>
+
+                        <div class="card-image-box" x-show="currentCard.image">
+                            <img :src="currentCard.image" alt="Card art">
+                        </div>
+
+                        <div class="card-type-bar" x-show="currentCard.type">
+                            <span x-text="currentCard.type"></span>
+                        </div>
+
+                        <div class="card-text-box" x-show="currentCard.text" x-text="currentCard.text"></div>
+
+                        <div class="pros-cons-container" x-show="currentCard.pros || currentCard.cons">
+                            <div class="pros-section" x-show="currentCard.pros">
+                                <div class="pros-header">✓ Pros</div>
+                                <div class="pros-list" x-text="currentCard.pros"></div>
+                            </div>
+                            <div class="cons-section" x-show="currentCard.cons">
+                                <div class="cons-header">✗ Cons</div>
+                                <div class="cons-list" x-text="currentCard.cons"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-footer" x-show="currentCard.stats">
+                            <span></span>
+                            <span class="card-stats" x-text="currentCard.stats"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Cards -->
+            <div>
+                <h2>Your Cards (<span x-text="cards.length"></span>) <span style="font-size: 12px; color: #666; font-weight: normal;">— drag to reorder</span></h2>
+                <div class="cards-grid">
+                    <template x-for="card in cards" :key="card.id">
+                        <div class="saved-card"
+                             @click="editCard(card)"
+                             draggable="true"
+                             @dragstart="startDrag(card)"
+                             @dragover.prevent="dragOver(card)"
+                             @dragleave="dragLeave()"
+                             @drop.prevent="drop(card)"
+                             @dragend="dragEnd()"
+                             :class="{'dragging': draggedCard && draggedCard.id === card.id, 'drag-over': draggedOverCard && draggedOverCard.id === card.id}">
+                            <div class="card-preview" :style="`background: ${card.color || '#888'}`">
+                                <div class="card-header">
+                                    <div class="card-header-left">
+                                        <span class="card-name" x-text="card.name || 'Card Name'"></span>
+                                        <div class="card-link" x-show="card.webLink">
+                                            <a :href="card.webLink" target="_blank" @click.stop x-text="card.webLink"></a>
+                                        </div>
+                                    </div>
+                                    <div class="card-effort" x-show="card.effort">
+                                        <span class="effort-label">Effort:</span>
+                                        <span class="effort-value" x-text="card.effort"></span>
+                                    </div>
+                                </div>
+
+                                <div class="card-image-box" x-show="card.image">
+                                    <img :src="card.image" alt="Card art">
+                                </div>
+
+                                <div class="card-type-bar" x-show="card.type">
+                                    <span x-text="card.type"></span>
+                                </div>
+
+                                <div class="card-text-box" x-show="card.text" x-text="card.text"></div>
+
+                                <div class="pros-cons-container" x-show="card.pros || card.cons">
+                                    <div class="pros-section" x-show="card.pros">
+                                        <div class="pros-header">✓ Pros</div>
+                                        <div class="pros-list" x-text="card.pros"></div>
+                                    </div>
+                                    <div class="cons-section" x-show="card.cons">
+                                        <div class="cons-header">✗ Cons</div>
+                                        <div class="cons-list" x-text="card.cons"></div>
+                                    </div>
+                                </div>
+
+                                <div class="card-footer" x-show="card.stats">
+                                    <span></span>
+                                    <span class="card-stats" x-text="card.stats"></span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 10px; text-align: center;" x-show="editingId === card.id">
+                                <button class="btn-danger" @click.stop="deleteCard(card.id)" style="font-size: 12px; padding: 5px 10px;">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <template x-if="cards.length === 0">
+                    <p style="color: #666; margin-top: 20px;">No cards created yet. Start building your first card!</p>
+                </template>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

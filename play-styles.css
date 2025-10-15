@@ -1,0 +1,530 @@
+/* Navigation Header */
+.nav-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #ddd;
+}
+
+.nav-link {
+    color: #4A90E2;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 4px;
+    background: rgba(74, 144, 226, 0.1);
+    transition: background 0.2s;
+}
+
+.nav-link:hover {
+    background: rgba(74, 144, 226, 0.2);
+}
+
+/* Play Area Layout */
+.play-area {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 30px;
+    margin-bottom: 20px;
+    height: calc(100vh - 300px);
+    min-height: 400px;
+}
+
+/* Challenges Section */
+.challenges-section {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.challenge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.new-challenge-form {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.new-challenge-form input,
+.new-challenge-form textarea {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.new-challenge-form textarea {
+    min-height: 60px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.challenges-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    padding-right: 5px;
+}
+
+.challenges-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.challenges-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.challenges-list::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+}
+
+.challenges-list::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.challenge-item {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+}
+
+.challenge-item:hover {
+    background: #f0f0f0;
+    transform: translateX(5px);
+}
+
+.challenge-item.active {
+    background: #E8F5E9;
+    border: 2px solid #4CAF50;
+}
+
+.challenge-item.editing {
+    background: #FFF3E0;
+    border: 2px solid #FF9800;
+    cursor: default;
+    transform: none;
+}
+
+.challenge-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+}
+
+.challenge-info p {
+    margin: 0 0 8px 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.played-cards-count {
+    font-size: 12px;
+    color: #999;
+    font-weight: 500;
+}
+
+/* Challenge Edit Form */
+.challenge-edit-form {
+    flex: 1;
+}
+
+.challenge-edit-form input,
+.challenge-edit-form textarea {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 6px;
+    font-size: 14px;
+}
+
+.challenge-edit-form textarea {
+    min-height: 50px;
+    resize: vertical;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Challenge Actions */
+.challenge-actions {
+    display: flex;
+    gap: 5px;
+    flex-direction: column;
+}
+
+.btn-edit {
+    background: #2196F3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.btn-edit:hover {
+    background: #1976D2;
+}
+
+/* Play Field */
+.play-field {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    height: 100%;
+    overflow-y: auto;
+}
+
+.challenge-display {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.challenge-display-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+}
+
+.challenge-display-header > div {
+    flex: 1;
+}
+
+.challenge-display h2 {
+    margin: 0 0 10px 0;
+    color: #333;
+}
+
+.challenge-display p {
+    margin: 0;
+    color: #666;
+}
+
+.challenge-display .btn-edit {
+    padding: 6px 12px;
+}
+
+.played-cards-area {
+    min-height: 200px;
+    margin-bottom: 30px;
+}
+
+.played-cards-area h3 {
+    margin-bottom: 15px;
+}
+
+/* Solution Justification Section */
+.solution-justification-section {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 6px;
+    margin-top: 20px;
+}
+
+.justification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.justification-header h3 {
+    margin: 0;
+    color: #333;
+    font-size: 18px;
+}
+
+.justification-content {
+    color: #666;
+    line-height: 1.6;
+}
+
+.justification-content p {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.empty-justification {
+    font-style: italic;
+    color: #999;
+}
+
+.justification-edit textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+}
+
+.justification-edit .edit-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+}
+
+.played-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.played-card-wrapper {
+    position: relative;
+}
+
+.played-card-wrapper .card-preview {
+    width: 100%;
+    height: auto;
+    min-height: 280px;
+    font-size: 0.75em;
+}
+
+.remove-card-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(244, 67, 54, 0.9);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.played-card-wrapper:hover .remove-card-btn {
+    opacity: 1;
+}
+
+/* Card Hand */
+.card-hand {
+    background: #2c3e50;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 -5px 20px rgba(0,0,0,0.2);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    transition: padding 0.3s;
+    z-index: 100;
+}
+
+.card-hand.collapsed {
+    padding: 15px 20px;
+}
+
+.hand-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.card-hand.collapsed .hand-header {
+    margin-bottom: 0;
+}
+
+.hand-header h3 {
+    color: white;
+    margin: 0;
+}
+
+.toggle-hand-btn {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+.toggle-hand-btn:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+.hand-scroll-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 10px;
+}
+
+.hand-cards {
+    display: flex;
+    gap: 15px;
+    padding-bottom: 10px;
+}
+
+.hand-card {
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.2s;
+    position: relative;
+}
+
+.hand-card:hover {
+    transform: translateY(-10px);
+}
+
+.hand-card.in-play {
+    opacity: 0.6;
+}
+
+.hand-card .card-preview {
+    width: 180px;
+    height: auto;
+    min-height: 250px;
+    font-size: 0.7em;
+}
+
+.card-actions {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.play-btn {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.play-btn:hover {
+    background: #45a049;
+}
+
+.in-play-badge {
+    background: #FF9800;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Small card adjustments */
+.small-card {
+    width: 180px;
+    min-height: 250px;
+    padding: 10px;
+}
+
+.small-card .card-header {
+    font-size: 0.9em;
+    padding: 6px;
+    gap: 6px;
+}
+
+.small-card .card-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.small-card .card-image-box {
+    height: 80px;
+}
+
+.small-card .card-type-bar {
+    font-size: 10px;
+    padding: 3px 6px;
+}
+
+.small-card .card-text-box {
+    font-size: 10px;
+    min-height: 30px;
+    padding: 6px;
+}
+
+.small-card .pros-cons-container {
+    font-size: 8px;
+    margin: 4px 0;
+}
+
+.small-card .effort-label {
+    font-size: 7px;
+}
+
+.small-card .effort-value {
+    font-size: 11px;
+}
+
+.small-card .card-link {
+    max-width: 120px;
+}
+
+.small-card .card-link a {
+    font-size: 7px;
+}
+
+/* Empty State */
+.empty-state {
+    color: #999;
+    text-align: center;
+    padding: 40px 20px;
+    font-style: italic;
+}
+
+/* Button Variations */
+.btn-small {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .play-area {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 600px;
+    }
+
+    .challenges-section {
+        height: 300px;
+    }
+
+    .played-cards-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+}

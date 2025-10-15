@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Cards - Card Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="play-styles.css">
+    <script src="shared.js"></script>
+    <script src="play.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    <div class="container" x-data="playGame()">
+        <div class="nav-header">
+            <h1>Play Cards</h1>
+            <nav>
+                <button class="nav-link" @click="exportData()" title="Export all data as JSON">📥 Export</button>
+                <button class="nav-link" @click="$refs.importFile.click()" title="Import data from JSON">📤 Import</button>
+                <input type="file" x-ref="importFile" @change="importData($event)" accept=".json" style="display: none;">
+                <a href="index.html" class="nav-link">← Back to Card Builder</a>
+            </nav>
+        </div>
+
+        <div class="play-area">
+            <!-- Challenges Section -->
+            <div class="challenges-section">
+                <div class="challenge-header">
+                    <h2>Challenges</h2>
+                    <button class="btn-primary" @click="showNewChallenge = true">+ New Challenge</button>
+                </div>
+
+                <!-- New Challenge Form -->
+                <div class="new-challenge-form" x-show="showNewChallenge">
+                    <input type="text"
+                           x-model="newChallengeName"
+                           placeholder="Enter challenge name..."
+                           @keyup.enter="addChallenge()">
+                    <textarea x-model="newChallengeDescription"
+                              placeholder="Describe the challenge..."
+                              @keyup.enter.shift="addChallenge()"></textarea>
+                    <div class="form-actions">
+                        <button class="btn-primary" @click="addChallenge()">Add Challenge</button>
+                        <button class="btn-secondary" @click="showNewChallenge = false; newChallengeName = ''; newChallengeDescription = ''">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Challenges List -->
+                <div class="challenges-list">
+                    <template x-for="(challenge, index) in challenges" :key="challenge.id">
+                        <div class="challenge-item"
+                             :class="{'active': selectedChallenge && selectedChallenge.id === challenge.id, 'editing': editingChallengeId === challenge.id}"
+                             @click="selectChallenge(challenge)">
+
+                            <!-- Normal View -->
+                            <div class="challenge-info" x-show="editingChallengeId !== challenge.id">
+                                <h3 x-text="challenge.name"></h3>
+                                <p x-text="challenge.description"></p>
+                                <div class="played-cards-count">
+                                    <span x-text="challenge.playedCards ? challenge.playedCards.length : 0"></span> cards played
+                                </div>
+                            </div>
+
+                            <!-- Edit View -->
+                            <div class="challenge-edit-form" x-show="editingChallengeId === challenge.id" @click.stop>
+                                <input type="text"
+                                       x-model="editChallengeName"
+                                       placeholder="Challenge name..."
+                                       @click.stop>
+                                <textarea x-model="editChallengeDescription"
+                                          placeholder="Challenge description..."
+                                          @click.stop></textarea>
+                                <div class="edit-actions">
+                                    <button class="btn-primary btn-small" @click="saveEditChallenge()">Save</button>
+                                    <button class="btn-secondary btn-small" @click="cancelEditChallenge()">Cancel</button>
+                                </div>
+                            </div>
+
+                            <div class="challenge-actions" x-show="editingChallengeId !== challenge.id">
+                                <button class="btn-edit btn-small" @click.stop="startEditChallenge(challenge)" title="Edit">✏️</button>
+                                <button class="btn-danger btn-small" @click.stop="deleteChallenge(index)" title="Delete">×</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <template x-if="challenges.length === 0">
+                    <p class="empty-state">No challenges yet. Create your first challenge!</p>
+                </template>
+            </div>
+
+            <!-- Play Area -->
+            <div class="play-field">
+                <template x-if="selectedChallenge">
+                    <div>
+                        <div class="challenge-display">
+                            <div class="challenge-display-header">
+                                <div>
+                                    <h2 x-text="selectedChallenge.name"></h2>
+                                    <p x-text="selectedChallenge.description"></p>
+                                </div>
+                                <button class="btn-edit" @click="startEditChallenge(selectedChallenge)"
+                                        x-show="editingChallengeId !== selectedChallenge.id"
+                                        title="Edit Challenge">✏️ Edit</button>
+                            </div>
+                        </div>
+
+                        <div class="played-cards-area">
+                            <h3>Played Cards</h3>
+                            <div class="played-cards-grid">
+                                <template x-for="cardId in (selectedChallenge.playedCards || [])" :key="cardId">
+                                    <div class="played-card-wrapper">
+                                        <div x-html="renderCard(getCardById(cardId))"></div>
+                                        <button class="remove-card-btn" @click="removeCardFromChallenge(cardId)">Remove</button>
+                                    </div>
+                                </template>
+                            </div>
+                            <template x-if="!selectedChallenge.playedCards || selectedChallenge.playedCards.length === 0">
+                                <p class="empty-state">Drag cards from your hand below to play them</p>
+                            </template>
+                        </div>
+
+                        <!-- Solution Justification Section -->
+                        <div class="solution-justification-section">
+                            <div class="justification-header">
+                                <h3>Solution Justification</h3>
+                                <button class="btn-edit btn-small"
+                                        @click="startEditJustification()"
+                                        x-show="!editingJustification"
+                                        title="Edit Justification">✏️ Edit</button>
+                            </div>
+
+                            <!-- Display Mode -->
+                            <div class="justification-content" x-show="!editingJustification">
+                                <template x-if="selectedChallenge.solutionJustification">
+                                    <p x-text="selectedChallenge.solutionJustification"></p>
+                                </template>
+                                <template x-if="!selectedChallenge.solutionJustification">
+                                    <p class="empty-justification">Click Edit to explain why these cards solve the challenge</p>
+                                </template>
+                            </div>
+
+                            <!-- Edit Mode -->
+                            <div class="justification-edit" x-show="editingJustification">
+                                <textarea x-model="editSolutionJustification"
+                                          placeholder="Explain why the played cards solve this challenge..."
+                                          rows="4"></textarea>
+                                <div class="edit-actions">
+                                    <button class="btn-primary btn-small" @click="saveJustification()">Save</button>
+                                    <button class="btn-secondary btn-small" @click="cancelEditJustification()">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <template x-if="!selectedChallenge">
+                    <div class="empty-state">
+                        <p>Select a challenge to start playing cards</p>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Card Hand (Bottom) -->
+        <div class="card-hand" :class="{'collapsed': handCollapsed}">
+            <div class="hand-header">
+                <h3>Your Hand (<span x-text="availableCards.length"></span> cards)</h3>
+                <button class="toggle-hand-btn" @click="handCollapsed = !handCollapsed">
+                    <span x-text="handCollapsed ? '▲ Show' : '▼ Hide'"></span>
+                </button>
+            </div>
+            <div class="hand-scroll-container" x-show="!handCollapsed" x-transition>
+                <div class="hand-cards">
+                    <template x-for="card in availableCards" :key="card.id">
+                        <div class="hand-card"
+                             draggable="true"
+                             @dragstart="dragCard(card)"
+                             @click="playCard(card)"
+                             :class="{'in-play': isCardInPlay(card.id)}">
+                            <div x-html="renderCard(card, 'small')"></div>
+                            <div class="card-actions">
+                                <button class="play-btn" @click="playCard(card)" x-show="selectedChallenge && !isCardInPlay(card.id)">
+                                    Play
+                                </button>
+                                <span class="in-play-badge" x-show="isCardInPlay(card.id)">In Play</span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
